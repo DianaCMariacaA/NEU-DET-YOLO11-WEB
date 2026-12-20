@@ -197,8 +197,8 @@ with tab1:
                                     round(min(annotated_image.size) / 250)
                                 )
                                 marker_radius = max(
-                                    7,
-                                    round(min(annotated_image.size) / 18)
+                                    4,
+                                    round(min(annotated_image.size) / 35)
                                 )
                                 marker_font = None
 
