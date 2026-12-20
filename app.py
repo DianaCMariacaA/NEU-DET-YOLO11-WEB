@@ -196,11 +196,17 @@ with tab1:
                                     1,
                                     round(min(annotated_image.size) / 250)
                                 )
-                                marker_radius = max(
-                                    3,
-                                    round(min(annotated_image.size) / 55)
+                                marker_font_size = max(
+                                    9,
+                                    round(min(annotated_image.size) / 22)
                                 )
-                                marker_font = None
+                                try:
+                                    marker_font = ImageFont.truetype(
+                                        "DejaVuSans-Bold.ttf",
+                                        marker_font_size
+                                    )
+                                except OSError:
+                                    marker_font = ImageFont.load_default()
 
                                 for detection_id, (x1, y1, x2, y2) in enumerate(
                                     coordinates, start=1
@@ -215,55 +221,62 @@ with tab1:
                                         width=line_width
                                     )
 
-                                    # Marcador numerado junto a la esquina
-                                    # superior izquierda. Se coloca por encima
-                                    # de la caja cuando hay espacio disponible.
-                                    # Ubicar el identificador a la derecha
-                                    # de la caja; si no hay espacio, colocarlo
-                                    # justo dentro de su borde derecho.
-                                    if x2_i + marker_radius + 2 <= annotated_image.width:
-                                        marker_x = x2_i + marker_radius + 2
-                                    else:
-                                        marker_x = max(
-                                            marker_radius,
-                                            x2_i - marker_radius - 2
-                                        )
-
-                                    marker_y = max(
-                                        marker_radius,
-                                        min(
-                                            annotated_image.height - marker_radius,
-                                            (y1_i + y2_i) // 2
-                                        )
-                                    )
-
-                                    draw.ellipse(
-                                        (
-                                            marker_x - marker_radius,
-                                            marker_y - marker_radius,
-                                            marker_x + marker_radius,
-                                            marker_y + marker_radius
-                                        ),
-                                        fill=(0, 220, 255),
-                                        outline=(0, 0, 0),
-                                        width=1
-                                    )
-
+                                    # Identificador compacto y legible,
+                                    # situado junto a la esquina superior derecha.
                                     marker_text = str(detection_id)
                                     text_box = draw.textbbox(
-                                        (0, 0), marker_text, font=marker_font
+                                        (0, 0), marker_text, font=marker_font,
+                                        stroke_width=1
                                     )
                                     text_width = text_box[2] - text_box[0]
                                     text_height = text_box[3] - text_box[1]
+                                    padding_x = 4
+                                    padding_y = 2
+                                    badge_width = text_width + 2 * padding_x
+                                    badge_height = max(
+                                        14, text_height + 2 * padding_y
+                                    )
 
+                                    # Primero intenta colocarlo fuera de la caja,
+                                    # arriba y a la derecha. Si no cabe, lo mueve
+                                    # hacia dentro sin salir de la imagen.
+                                    badge_x = x2_i + 2
+                                    if badge_x + badge_width > annotated_image.width:
+                                        badge_x = x2_i - badge_width - 2
+                                    badge_x = max(
+                                        0,
+                                        min(annotated_image.width - badge_width, badge_x)
+                                    )
+
+                                    badge_y = y1_i - badge_height - 2
+                                    if badge_y < 0:
+                                        badge_y = y1_i + 2
+                                    badge_y = max(
+                                        0,
+                                        min(annotated_image.height - badge_height, badge_y)
+                                    )
+
+                                    draw.rounded_rectangle(
+                                        (
+                                            badge_x, badge_y,
+                                            badge_x + badge_width,
+                                            badge_y + badge_height
+                                        ),
+                                        radius=4,
+                                        fill=(0, 65, 82),
+                                        outline=(0, 220, 255),
+                                        width=1
+                                    )
                                     draw.text(
                                         (
-                                            marker_x - text_width / 2,
-                                            marker_y - text_height / 2 - text_box[1]
+                                            badge_x + padding_x - text_box[0],
+                                            badge_y + (badge_height - text_height) / 2 - text_box[1]
                                         ),
                                         marker_text,
-                                        fill=(0, 0, 0),
-                                        font=marker_font
+                                        font=marker_font,
+                                        fill=(255, 255, 255),
+                                        stroke_width=1,
+                                        stroke_fill=(0, 35, 45)
                                     )
 
                         st.success("Análisis completado.")
