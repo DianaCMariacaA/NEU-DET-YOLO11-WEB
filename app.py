@@ -21,7 +21,7 @@ CONFUSION_FILE = BASE_DIR / "assets/YOLO11n_confusion_matrix.png"
 TRAINING_FILE = BASE_DIR / "data/results/training_summary.json"
 
 st.set_page_config(
-    page_title="NEU-DET | YOLO11n",
+    page_title="Sistema de Detección y Clasificación de Defectos Industriales | YOLO11n",
     page_icon="🔍",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -354,7 +354,7 @@ with st.sidebar:
         """
         <div class="sidebar-brand">
             <div class="brand-kicker">Sistema de visión artificial</div>
-            <div class="brand-title">NEU-DET</div>
+            <div class="brand-title">Detección y Clasificación de Defectos en Láminas de Acero</div>
             <div class="brand-subtitle">Detección de defectos · YOLO11n</div>
         </div>
         """,
@@ -396,8 +396,8 @@ with st.sidebar:
 if selected_page == "Inicio":
 
     page_heading(
-        "NEU-DET E0 · YOLO11n",
-        "Detección de defectos superficiales en acero",
+        "Sistema de Detección y Clasificación de Defectos Industriales · YOLO11n",
+        "Detección de defectos superficiales en acero laminado en caliente",
         "Plataforma web para explorar la detección automática y el "
         "desempeño de un modelo de visión artificial."
     )
@@ -1157,6 +1157,6 @@ elif selected_page == "Información del modelo":
 st.divider()
 
 st.caption(
-    "NEU-DET E0 | Sistema de detección de defectos industriales | "
+    "Sistema de Detección y Clasificación de Defectos Industriales | "
     "YOLO11n | Universidad del Cauca | 2026"
 )
