@@ -197,8 +197,8 @@ with tab1:
                                     round(min(annotated_image.size) / 250)
                                 )
                                 marker_radius = max(
-                                    4,
-                                    round(min(annotated_image.size) / 35)
+                                    3,
+                                    round(min(annotated_image.size) / 55)
                                 )
                                 marker_font = None
 
@@ -218,19 +218,22 @@ with tab1:
                                     # Marcador numerado junto a la esquina
                                     # superior izquierda. Se coloca por encima
                                     # de la caja cuando hay espacio disponible.
-                                    marker_x = max(
+                                    # Ubicar el identificador a la derecha
+                                    # de la caja; si no hay espacio, colocarlo
+                                    # justo dentro de su borde derecho.
+                                    if x2_i + marker_radius + 2 <= annotated_image.width:
+                                        marker_x = x2_i + marker_radius + 2
+                                    else:
+                                        marker_x = max(
+                                            marker_radius,
+                                            x2_i - marker_radius - 2
+                                        )
+
+                                    marker_y = max(
                                         marker_radius,
                                         min(
-                                            annotated_image.width - marker_radius,
-                                            x1_i
-                                        )
-                                    )
-                                    marker_y = (
-                                        y1_i - marker_radius - 2
-                                        if y1_i > marker_radius * 2 + 2
-                                        else min(
                                             annotated_image.height - marker_radius,
-                                            y1_i + marker_radius + 2
+                                            (y1_i + y2_i) // 2
                                         )
                                     )
 
