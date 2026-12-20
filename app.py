@@ -193,20 +193,74 @@ with tab1:
                             if boxes is not None and len(boxes) > 0:
                                 coordinates = boxes.xyxy.cpu().numpy()
                                 line_width = max(
-                                    2,
-                                    round(min(annotated_image.size) / 200)
+                                    1,
+                                    round(min(annotated_image.size) / 250)
                                 )
+                                marker_radius = max(
+                                    7,
+                                    round(min(annotated_image.size) / 18)
+                                )
+                                marker_font = None
 
-                                for x1, y1, x2, y2 in coordinates:
+                                for detection_id, (x1, y1, x2, y2) in enumerate(
+                                    coordinates, start=1
+                                ):
+                                    x1_i, y1_i, x2_i, y2_i = map(
+                                        int, (x1, y1, x2, y2)
+                                    )
+
                                     draw.rectangle(
-                                        (
-                                            int(x1),
-                                            int(y1),
-                                            int(x2),
-                                            int(y2)
-                                        ),
+                                        (x1_i, y1_i, x2_i, y2_i),
                                         outline=(0, 220, 255),
                                         width=line_width
+                                    )
+
+                                    # Marcador numerado junto a la esquina
+                                    # superior izquierda. Se coloca por encima
+                                    # de la caja cuando hay espacio disponible.
+                                    marker_x = max(
+                                        marker_radius,
+                                        min(
+                                            annotated_image.width - marker_radius,
+                                            x1_i
+                                        )
+                                    )
+                                    marker_y = (
+                                        y1_i - marker_radius - 2
+                                        if y1_i > marker_radius * 2 + 2
+                                        else min(
+                                            annotated_image.height - marker_radius,
+                                            y1_i + marker_radius + 2
+                                        )
+                                    )
+
+                                    draw.ellipse(
+                                        (
+                                            marker_x - marker_radius,
+                                            marker_y - marker_radius,
+                                            marker_x + marker_radius,
+                                            marker_y + marker_radius
+                                        ),
+                                        fill=(0, 220, 255),
+                                        outline=(0, 0, 0),
+                                        width=1
+                                    )
+
+                                    marker_text = str(detection_id)
+                                    text_box = draw.textbbox(
+                                        (0, 0), marker_text, font=marker_font
+                                    )
+                                    text_width = text_box[2] - text_box[0]
+                                    text_height = text_box[3] - text_box[1]
+
+                                    draw.text(
+                                        (
+                                            marker_x - text_width / 2,
+                                            marker_y - text_height / 2 - text_box[1]
+                                        ),
+                                        marker_text,
+                                        fill=(0, 0, 0),
+                                        font=marker_font
                                     )
 
                         st.success("Análisis completado.")
@@ -246,10 +300,24 @@ with tab1:
                                 for class_id in class_ids
                             ]
 
+                            coordinates = boxes.xyxy.cpu().numpy()
+                            widths = coordinates[:, 2] - coordinates[:, 0]
+                            heights = coordinates[:, 3] - coordinates[:, 1]
+                            areas = widths * heights
+
+                            image_area = (
+                                original_image.width * original_image.height
+                            )
+                            area_percentages = (areas / image_area) * 100
+
                             detections = pd.DataFrame({
-                                "Detección": range(1, len(class_names) + 1),
+                                "ID": range(1, len(class_names) + 1),
                                 "Clase": class_names,
-                                "Confianza": confidences
+                                "Confianza": confidences,
+                                "Ancho caja (px)": widths,
+                                "Alto caja (px)": heights,
+                                "Área estimada (px²)": areas,
+                                "Área (% imagen)": area_percentages
                             })
 
                             st.subheader("Resultados de detección")
@@ -267,17 +335,28 @@ with tab1:
                             )
 
                             st.caption(
-                                "Las cajas se muestran sin etiquetas para "
-                                "mantener visible la superficie del defecto. "
-                                "Consulta la clase y la confianza en la tabla."
+                                "El número de cada marcador en la imagen corresponde "
+                                "al ID de la misma fila en la tabla. Así puedes "
+                                "relacionar cada defecto con su clase, confianza y área."
                             )
 
                             st.dataframe(
                                 detections.style.format({
-                                    "Confianza": "{:.2%}"
+                                    "Confianza": "{:.2%}",
+                                    "Ancho caja (px)": "{:.1f}",
+                                    "Alto caja (px)": "{:.1f}",
+                                    "Área estimada (px²)": "{:,.1f}",
+                                    "Área (% imagen)": "{:.2f}%"
                                 }),
                                 use_container_width=True,
                                 hide_index=True
+                            )
+
+                            st.info(
+                                "El área estimada corresponde al área de la caja "
+                                "delimitadora (ancho × alto), expresada en píxeles "
+                                "cuadrados. No representa una medición física exacta "
+                                "del área real del defecto."
                             )
 
                         else:
