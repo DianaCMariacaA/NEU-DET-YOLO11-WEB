@@ -197,8 +197,8 @@ with tab1:
                                     round(min(annotated_image.size) / 250)
                                 )
                                 marker_font_size = max(
-                                    9,
-                                    round(min(annotated_image.size) / 22)
+                                    8,
+                                    round(min(annotated_image.size) / 28)
                                 )
                                 try:
                                     marker_font = ImageFont.truetype(
@@ -230,17 +230,17 @@ with tab1:
                                     )
                                     text_width = text_box[2] - text_box[0]
                                     text_height = text_box[3] - text_box[1]
-                                    padding_x = 4
-                                    padding_y = 2
+                                    padding_x = 2
+                                    padding_y = 1
                                     badge_width = text_width + 2 * padding_x
                                     badge_height = max(
-                                        14, text_height + 2 * padding_y
+                                        11, text_height + 2 * padding_y
                                     )
 
                                     # Primero intenta colocarlo fuera de la caja,
                                     # arriba y a la derecha. Si no cabe, lo mueve
                                     # hacia dentro sin salir de la imagen.
-                                    badge_x = x2_i + 2
+                                    badge_x = x2_i + 1
                                     if badge_x + badge_width > annotated_image.width:
                                         badge_x = x2_i - badge_width - 2
                                     badge_x = max(
@@ -248,7 +248,7 @@ with tab1:
                                         min(annotated_image.width - badge_width, badge_x)
                                     )
 
-                                    badge_y = y1_i - badge_height - 2
+                                    badge_y = y1_i - badge_height - 1
                                     if badge_y < 0:
                                         badge_y = y1_i + 2
                                     badge_y = max(
@@ -262,7 +262,7 @@ with tab1:
                                             badge_x + badge_width,
                                             badge_y + badge_height
                                         ),
-                                        radius=4,
+                                        radius=2,
                                         fill=(0, 65, 82),
                                         outline=(0, 220, 255),
                                         width=1
